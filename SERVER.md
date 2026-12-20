@@ -74,12 +74,14 @@ The first line replaces this user's whole crontab, so only use it if Banshee is 
 
 The output is thrown away because Healthchecks.io already keeps a copy of it. If something looks wrong, run `./run.sh` by hand to see it.
 
-## Test the alarms
+## Test the alarm
 
-Do this once after setting up. Each test should send a Telegram message.
+Do this once after setting up, to check that a failed run reaches you on Telegram.
 
-- **A failed run:** change `NTFY_TOPIC` in `.env` to `not-a-valid-topic!` and move `state.json` out of the way, so that there's news to send. Then run `./run.sh`. Put both back afterwards.
-- **A dead cron:** remove the schedule with `crontab -r`. The message arrives up to 40 minutes later. Then repeat step 6.
+1. Make sure the check is green. Telegram only hears about changes, so a failure while it's already red sends nothing.
+2. Change `NTFY_TOPIC` in `.env` to `not-a-valid-topic!`, and move `state.json` out of the way so that there's news to send.
+3. Run `./run.sh`. The check turns red and Telegram sends a message.
+4. Put `.env` and `state.json` back, then run `./run.sh` again. The check turns green and Telegram says so.
 
 ## Update
 
