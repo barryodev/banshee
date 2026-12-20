@@ -139,6 +139,8 @@ def make_namecheap_resolver():
     Returns a dnspython Resolver. Raises a DNSException if the addresses of
     Namecheap's name servers can't be found, for example with no internet.
     """
+    # This computer's normal DNS is only used here, to find Namecheap's servers.
+    # The resolver below then asks those servers about the records.
     server_addresses = []
     for server_name in NAMECHEAP_NAME_SERVERS:
         answer = dns.resolver.resolve(server_name, "A", lifetime=NETWORK_TIMEOUT_SECONDS)
