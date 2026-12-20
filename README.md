@@ -28,6 +28,8 @@ The first run reports every record. After that, you only hear about changes.
 
 Banshee remembers the last result in `state.json`. Delete that file to start the watch again.
 
+To run it on a schedule, with an alarm if it stops working, see [SERVER.md](SERVER.md).
+
 ## Test
 
 ```
