@@ -1,0 +1,9 @@
+# Secrets: the ntfy topic name works like a password.
+.env
+
+# What Banshee remembers between runs.
+state.json
+
+.venv/
+__pycache__/
+.pytest_cache/
