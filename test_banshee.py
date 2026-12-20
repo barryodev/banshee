@@ -86,6 +86,15 @@ def test_a_finished_watch_does_no_lookups(monkeypatch, tmp_path):
     banshee.make_namecheap_resolver.assert_not_called()
 
 
+def test_a_failed_run_still_says_which_watch_is_open(monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("NTFY_TOPIC", "test-topic")
+    monkeypatch.setattr(banshee, "STATE_PATH", tmp_path / "state.json")
+    monkeypatch.setattr(banshee, "make_namecheap_resolver", Mock(side_effect=dns.resolver.NoNameservers))
+    with pytest.raises(dns.resolver.NoNameservers):
+        banshee.main()
+    assert capsys.readouterr().out == "1 open watch: TidalFlyer DNS\n"
+
+
 # Reporting
 
 
