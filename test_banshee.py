@@ -111,6 +111,14 @@ def test_nothing_is_sent_when_nothing_changed(monkeypatch):
     banshee.send_message.assert_not_called()
 
 
+def test_the_last_message_is_sent_even_if_nothing_changed(monkeypatch, tmp_path):
+    monkeypatch.setattr(banshee, "STATE_PATH", tmp_path / "state.json")
+    monkeypatch.setattr(banshee, "send_message", Mock())
+    banshee.report_news("test-topic", all_correct(), all_correct(), finished=True)
+    banshee.send_message.assert_called_once()
+    assert banshee.load_state()["finished"] is True
+
+
 def test_nothing_is_saved_when_sending_fails(monkeypatch, tmp_path):
     monkeypatch.setattr(banshee, "STATE_PATH", tmp_path / "state.json")
     monkeypatch.setattr(banshee, "send_message", Mock(side_effect=OSError))
