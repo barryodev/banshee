@@ -61,7 +61,7 @@ def test_deadline_is_overdue_only_after_it_passes():
     assert banshee.describe_deadline(statuses, AFTER_DEADLINE) == banshee.OVERDUE
 
 
-def test_deadline_is_not_overdue_once_both_changes_are_made():
+def test_deadline_is_not_overdue_once_every_record_is_correct():
     assert banshee.describe_deadline(all_correct(), AFTER_DEADLINE) == banshee.NOT_OVERDUE
 
 

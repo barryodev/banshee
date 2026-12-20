@@ -31,9 +31,9 @@ AS_EXPECTED = "as expected"
 MISSING = "missing"
 
 DEADLINE = datetime(2026, 12, 23, 9, 0, tzinfo=ZoneInfo("Europe/London"))
-DEADLINE_LABEL = "Deadline for the mail and SPF changes"
+DEADLINE_LABEL = "Deadline for every record to be correct"
 NOT_OVERDUE = "not overdue"
-OVERDUE = "overdue, ask for the changes to be made at Namecheap"
+OVERDUE = "overdue, ask for the wrong records to be fixed at Namecheap"
 
 TEST_EMAIL = "Send an email to a @tidalflyer.com address, and one from it."
 TEST_SITE = "Open https://tidalflyer.com and https://www.tidalflyer.com."
@@ -57,25 +57,21 @@ class Record:
     what_to_verify: str
 
 
-MAIL_RECORD = Record(
-    label="CNAME mail",
-    hostname="mail.tidalflyer.com.",
-    record_type="CNAME",
-    expected_values=["privateemail.com."],
-    what_to_verify=TEST_EMAIL,
-)
-
-SPF_RECORD = Record(
-    label="TXT @ (SPF)",
-    hostname="tidalflyer.com.",
-    record_type="TXT",
-    expected_values=["v=spf1 include:spf.privateemail.com ~all"],
-    what_to_verify=TEST_EMAIL,
-)
-
 RECORDS = [
-    MAIL_RECORD,
-    SPF_RECORD,
+    Record(
+        label="CNAME mail",
+        hostname="mail.tidalflyer.com.",
+        record_type="CNAME",
+        expected_values=["privateemail.com."],
+        what_to_verify=TEST_EMAIL,
+    ),
+    Record(
+        label="TXT @ (SPF)",
+        hostname="tidalflyer.com.",
+        record_type="TXT",
+        expected_values=["v=spf1 include:spf.privateemail.com ~all"],
+        what_to_verify=TEST_EMAIL,
+    ),
     Record(
         label="MX @",
         hostname="tidalflyer.com.",
@@ -222,18 +218,18 @@ def collect_statuses(resolver, previous_statuses):
 
 
 def describe_deadline(statuses, now):
-    """Say whether the mail and SPF changes are late.
+    """Say whether it's past the deadline with a record still wrong.
 
     statuses: the records' statuses now, as label -> status.
     now: the current time, with a timezone.
 
-    Returns OVERDUE if the deadline has passed and either record is known to be
+    Returns OVERDUE if the deadline has passed and any record is known to be
     wrong, and NOT_OVERDUE otherwise.
     """
     if now < DEADLINE:
         return NOT_OVERDUE
-    for label in [MAIL_RECORD.label, SPF_RECORD.label]:
-        if label in statuses and statuses[label] != AS_EXPECTED:
+    for status in statuses.values():
+        if status != AS_EXPECTED:
             return OVERDUE
     return NOT_OVERDUE
 
