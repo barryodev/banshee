@@ -20,6 +20,8 @@ from zoneinfo import ZoneInfo
 import dns.exception
 import dns.resolver
 
+WATCH_NAME = "TidalFlyer DNS"
+
 NTFY_URL = "https://ntfy.sh/"
 STATE_PATH = Path(__file__).parent / "state.json"
 NETWORK_TIMEOUT_SECONDS = 10
@@ -306,7 +308,7 @@ def send_message(topic, message):
     Returns nothing. Raises an OSError if the message couldn't be sent.
     """
     # The topic goes in the body, not the URL, so it can't leak into error messages.
-    body = {"topic": topic, "title": "TidalFlyer DNS", "message": message}
+    body = {"topic": topic, "title": WATCH_NAME, "message": message}
     request = urllib.request.Request(
         NTFY_URL,
         data=json.dumps(body).encode(),
@@ -370,6 +372,8 @@ def main():
     if state["finished"]:
         print("No open watches")
         return
+    # flush keeps this as the first line of the heartbeat's note, above any errors.
+    print(f"1 open watch: {WATCH_NAME}", flush=True)
 
     resolver = make_namecheap_resolver()
     statuses, failed_labels = collect_statuses(resolver, state["statuses"])
